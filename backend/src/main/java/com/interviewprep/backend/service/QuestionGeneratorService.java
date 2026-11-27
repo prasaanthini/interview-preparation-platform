@@ -29,7 +29,7 @@ public class QuestionGeneratorService {
 
     public QuestionGeneratorService(
         @Value("${groq.api.key:}") String apiKey,
-        @Value("${groq.model:llama3-8b-8192}") String modelName,
+        @Value("${groq.model:openai/gpt-oss-20b}") String modelName,
         @Value("${groq.timeout.ms:30000}") int timeoutMs
     ) {
         this.apiKey = apiKey;
@@ -66,7 +66,7 @@ public class QuestionGeneratorService {
                 "messages",
                 List.of(Map.of("role", "user", "content", prompt))
             );
-            requestBody.put("max_tokens", 300);
+            requestBody.put("max_completion_tokens", 300);
             requestBody.put("temperature", 0.9);
 
             HttpEntity<Map<String, Object>> request = new HttpEntity<>(
@@ -91,11 +91,14 @@ public class QuestionGeneratorService {
                 }
             }
         } catch (RestClientException e) {
+            log.error("Groq question generation request failed: {}", e.getMessage());
             return buildAIUnavailableResponse();
         } catch (Exception e) {
+            log.error("Failed to parse Groq question generation response", e);
             return buildAIUnavailableResponse();
         }
 
+        log.error("Groq question generation response did not contain generated content");
         return buildAIUnavailableResponse();
     }
 
