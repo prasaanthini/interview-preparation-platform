@@ -66,8 +66,10 @@ public class QuestionGeneratorService {
                 "messages",
                 List.of(Map.of("role", "user", "content", prompt))
             );
-            requestBody.put("max_completion_tokens", 300);
+            requestBody.put("max_completion_tokens", 1024);
             requestBody.put("temperature", 0.9);
+            requestBody.put("reasoning_effort", "low");
+            requestBody.put("reasoning_format", "hidden");
 
             HttpEntity<Map<String, Object>> request = new HttpEntity<>(
                 requestBody,
